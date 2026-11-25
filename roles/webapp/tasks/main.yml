@@ -5,6 +5,7 @@
 # demander à Ansible de faire construire une image Docker à partir de mon dossier app (avec des fichier Dockerfile app.py requirements.txt)
     name: sae502-webapp
     source: build
+    force_source: true
     build:
       path: "{{ playbook_dir }}/../app"
 

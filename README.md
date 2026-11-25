@@ -121,7 +121,257 @@ Contenu :
 [manager]
 localhost ansible_connection=local
 
+
+
 ```markdown
+
+
+## Plan d'adressage du réseau Docker
+
+Le projet utilise le réseau Docker suivant :
+
+- nom : `sae502_net`
+- type : `bridge`
+- sous-réseau : `172.19.0.0/16`
+- passerelle : `172.19.0.1`
+
+Conteneurs connectés :
+
+- `db-server` : `172.19.0.2/16`
+- `web-app` : `172.19.0.3/16`
+
+L'application Flask communique avec MariaDB via le réseau Docker `sae502_net`.
+
+Même si les adresses IP actuelles sont indiquées dans la documentation, l'application utilise le nom Docker `db-server` pour joindre MariaDB afin de ne pas dépendre d'une adresse IP fixe.
+
+Docker a créé un réseau bridge privé 172.19.0.0/16. MariaDB est actuellement en 172.19.0.2 et Flask en 172.19.0.3, avec la passerelle 172.19.0.1. Mais Flask contacte MariaDB par son nom Docker db-server, ce qui évite de dépendre d’une IP fixe.
+
+Les rôles sont exécutés dans l'ordre suivant lors du déploiement principal :
+
+1. `docker_network`
+   - création du réseau Docker `sae502_net`
+
+2. `docker_volume`
+   - création des volumes Docker nécessaires à la persistance des données
+
+3. `database`
+   - création du volume MariaDB
+   - déploiement du conteneur `db-server
+   - injection des variables provenant d'Ansible Vault
+   - connexion au réseau `sae502_net`
+
+4. `webapp`
+   - construction de l'image Docker `sae502-webapp`
+   - déploiement du conteneur `web-app`
+   - injection des variables de connexion à MariaDB
+   - connexion au réseau `sae502_net`
+   - publication du port `8080` vers le port `5000`
+
+5. `backup`
+   - sera utilisé pour la sauvegarde de MariaDB
+   - conservation des 7 dernières sauvegardes
+
+## Accès à l'application depuis le poste Windows
+
+L'application Flask est publiée sur le port `8080` de la VM.
+
+Un accès direct depuis le poste Windows vers :
+
+`http://192.168.122.46:8080`
+
+échoue, alors que :
+
+- la VM répond au ping lorsque le VPN est actif ;
+- le port SSH `22` est accessible ;
+- Flask répond localement en HTTP 200 sur la VM ;
+- le port `8080` écoute bien sur `0.0.0.0`.
+
+Les tests ont montré que le trafic vers le port `8080` est filtré sur le chemin réseau/VPN.
+
+Pour permettre l'accès depuis le poste Windows, un tunnel SSH est utilisé :
+
+```powershell
+ssh -L 8080:127.0.0.1:8080 rt@192.168.122.46
+Cette commande Redirige le port 8080 de Windows vers le port 8080 de la VM via SSH
+ 
+
+## Les trois commandes que j'utilise à chaque fois que je modififie mon fichiers app.py
+# Vérifier la syntaxe Python
+python3 -m py_compile app/app.py
+##Puis je redeplois à chaque fois l'application
+# Reconstruire l'image et redéployer Flask
+ansible-playbook playbooks/deploy-web.yml --ask-vault-pass
+
+## Gestion des utilisateurs et des tâches
+
+L'application Flask permet maintenant de gérer des utilisateurs et des tâches.
+
+### Création des utilisateurs
+
+Une route d'inscription est disponible :
+
+`/register`
+
+Lors de l'inscription :
+
+- l'utilisateur saisit un nom d'utilisateur et un mot de passe ;
+- le mot de passe n'est pas stocké en clair ;
+- Flask utilise `generate_password_hash()` pour enregistrer uniquement un hash dans MariaDB ;
+- le rôle attribué par défaut est `user`.
+
+Les utilisateurs sont stockés dans la table :
+
+`users`
+
+Cette table contient notamment :
+
+
+- `id` : numéro unique de l'utilisateur ;
+- `username` : nom utilisé pour se connecter ;
+- `password_hash` : mot de passe stocké sous forme hachée ;
+- `role` : rôle de l'utilisateur, par exemple `user` ou `admin`.
+
+### Connexion et déconnexion
+
+Une route de connexion est disponible :
+
+`/login`
+
+Lors de la connexion :
+
+- Flask recherche l'utilisateur dans MariaDB ;
+- le mot de passe saisi est vérifié avec `check_password_hash()` ;
+- si les informations sont correctes, Flask enregistre dans la session :
+  - l'identifiant de l'utilisateur ;
+  - son nom ;
+  - son rôle.
+
+La route :
+
+`/logout`
+
+permet de supprimer les informations de session et de déconnecter l'utilisateur.
+
+### Protection des pages
+
+La route :
+
+`/tasks`
+
+est protégée.
+
+Si aucun utilisateur n'est connecté, l'application redirige automatiquement vers :
+
+`/login`
+
+La présence de `user_id` dans la session permet de savoir quel utilisateur est connecté.
+
+### Gestion des tâches
+
+Les tâches sont stockées dans la table :
+
+`tasks`
+
+Cette table contient notamment :
+
+- `id` : numéro unique de la tâche ;
+- `title` : titre de la tâche ;
+- `description` : description de la tâche ;
+- `status` : état de la tâche, par exemple `a_faire`, `en_cours` ou `terminee` ;
+- `user_id` : numéro de l'utilisateur propriétaire de la tâche.
+
+Chaque tâche est associée à son propriétaire grâce à la colonne :
+
+`user_id`
+
+La relation entre `users` et `tasks` permet de garantir qu'un utilisateur ne travaille que sur ses propres tâches.
+
+### Création d'une tâche
+
+La route :
+
+`/tasks/add`
+
+permet à un utilisateur connecté de créer une nouvelle tâche.
+
+Lors de la création, l'identifiant de l'utilisateur connecté est automatiquement récupéré depuis la session.
+
+Le statut initial d'une tâche est :
+
+`a_faire`
+
+### Affichage des tâches
+
+La route :
+
+`/tasks`
+
+affiche uniquement les tâches appartenant à l'utilisateur connecté.
+
+Le filtrage est réalisé avec une requête du type :
+
+```sql
+WHERE user_id = utilisateur_connecte
+
+##Etat actuel du CRUD
+
+CRUD signifie :
+
+- `Create` : créer une donnée ;
+- `Read` : lire ou afficher une donnée ;
+- `Update` : modifier une donnée ;
+- `Delete` : supprimer une donnée.
+
+Dans l'application :
+
+- Create : création d'une tâche avec `/tasks/add` ;
+- Read : affichage des tâches avec `/tasks` ;
+- Update : modification d'une tâche avec `/tasks/<id>/edit` ;
+- Delete : suppression d'une tâche avec `/tasks/<id>/delete`.
+
+### Séparation des droits utilisateur / administrateur
+
+L'application distingue deux rôles :
+
+- `user`
+- `admin`
+
+Le rôle de l'utilisateur est enregistré dans la table `users` puis chargé dans la session Flask lors de la connexion.
+
+Les routes d'administration vérifient que le rôle de l'utilisateur connecté est `admin`.
+
+Tests réalisés :
+
+- connexion avec `user1` puis accès à `/admin/users` :
+  accès refusé avec un code HTTP `403` ;
+
+- connexion avec `admin1` puis accès à `/admin/users` :
+  accès autorisé et affichage de la liste des utilisateurs.
+
+Cela permet de vérifier qu'un utilisateur normal ne peut pas accéder aux fonctions réservées à l'administrateur.
+
+### Test d'isolation entre utilisateurs
+
+Un test a été réalisé avec deux utilisateurs différents.
+
+Scénario :
+
+1. `user1` crée une tâche.
+2. `user5` se connecte.
+3. La tâche de `user1` n'apparaît pas dans la liste `/tasks` de `user5`.
+4. `user5` tente d'accéder directement à l'URL de modification de la tâche de `user1`.
+5. L'application refuse l'accès avec le message :
+
+`Tâche introuvable ou accès interdit`
+
+et retourne un code HTTP `403`.
+
+La vérification repose sur une requête filtrée par :
+
+- l'identifiant de la tâche ;
+- l'identifiant de l'utilisateur connecté.
+
+Ainsi, un utilisateur ne peut ni consulter ni modifier les tâches appartenant à un autre utilisateur.
 
 ## 13. Scénarios de tests prévus
 
@@ -165,14 +415,26 @@ Les tests prévus concernent notamment :
 - port `8080` publié vers le port `5000` du conteneur Flask ;
 - communication Flask / MariaDB validée avec la route `/db-test`.
 
-### Prochaines étapes
 
-- développer la gestion réelle des tâches ;
-- ajouter l'authentification ;
-- ajouter les rôles utilisateur et administrateur ;
+- accès distant à l'application via tunnel SSH validé ;
+- création des tables `users` et `tasks` ;
+- inscription des utilisateurs ;
+- stockage des mots de passe sous forme hachée ;
+- connexion et déconnexion des utilisateurs ;
+- gestion des sessions Flask ;
+- protection de la route `/tasks` ;
+- création des tâches ;
+- affichage des tâches propres à l'utilisateur connecté ;
+- modification du titre, de la description et de l'état d'une tâche ;
+- suppression sécurisée des tâches ;
+- CRUD des tâches validé.
+
+### Prochaines étapes
+- ajouter la séparation complète entre utilisateur et administrateur ;
+- permettre à l'administrateur de gérer les utilisateurs ;
+- vérifier qu'un utilisateur ne peut ni voir ni modifier les tâches d'un autre ;
 - mettre en œuvre la sauvegarde MariaDB ;
 - mettre en œuvre la restauration ;
-- appliquer la politique de rétention des 7 dernières sauvegardes ;
-- compléter les scénarios de tests.
-
-
+- appliquer la rétention des 7 dernières sauvegardes ;
+- compléter les scénarios de tests ;
+- compléter les preuves d'idempotence.
