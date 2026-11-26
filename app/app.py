@@ -1,3 +1,4 @@
+
 import os
 import pymysql
 
@@ -500,17 +501,107 @@ def admin_users():
     html += "<ul>"
 
     for user in users:
+
         html += (
             f"<li>"
             f"ID : {user['id']} - "
             f"Utilisateur : {user['username']} - "
-            f"Rôle : {user['role']}"
+            f"Rôle actuel : {user['role']} "
+
+            f"<form action='/admin/users/{user['id']}/role' "
+            f"method='POST' style='display:inline;'>"
+
+            f"<select name='role'>"
+            f"<option value='user'>user</option>"
+            f"<option value='admin'>admin</option>"
+            f"</select>"
+
+            f"<button type='submit'>Changer le rôle</button>"
+            f"</form>"
+            f"<form action='/admin/users/{user['id']}/delete' "
+            f"method='POST' style='display:inline;'>"
+
+            f"<button type='submit'>Supprimer</button>"
+            f"</form>"
+
             f"</li>"
         )
 
     html += "</ul>"
 
     return html
+
+# Modifier le rôle d'un utilisateur
+@app.route("/admin/users/<int:user_id>/role", methods=["POST"])
+def admin_change_role(user_id):
+
+    # Refuser l'accès si l'utilisateur n'est pas administrateur
+    if not admin_required():
+        return "Accès interdit : administrateur uniquement", 403
+
+    # Récupérer le nouveau rôle envoyé par le formulaire
+    new_role = request.form["role"]
+
+    # Accepter uniquement les deux rôles prévus
+    if new_role not in ["user", "admin"]:
+        return "Rôle invalide", 400
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Modifier le rôle de l'utilisateur choisi
+            cursor.execute(
+                """
+                UPDATE users
+                SET role = %s
+                WHERE id = %s
+                """,
+                (new_role, user_id)
+            )
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+    # Revenir à la liste des utilisateurs
+    return redirect(url_for("admin_users"))
+
+# Supprimer un utilisateur depuis l'interface administrateur
+@app.route("/admin/users/<int:user_id>/delete", methods=["POST"])
+def admin_delete_user(user_id):
+
+    # Refuser l'accès si l'utilisateur n'est pas administrateur
+    if not admin_required():
+        return "Accès interdit : administrateur uniquement", 403
+
+    # Empêcher l'administrateur de supprimer son propre compte
+    if user_id == session["user_id"]:
+        return "Impossible de supprimer son propre compte administrateur", 400
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Supprimer l'utilisateur choisi
+            cursor.execute(
+                """
+                DELETE FROM users
+                WHERE id = %s
+                """,
+                (user_id,)
+            )
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+    # Revenir à la liste des utilisateurs
+    return redirect(url_for("admin_users"))
 
 
 # Point d'entrée de l'application
@@ -521,3 +612,127 @@ if __name__ == "__main__":
 
     # Démarrer Flask
     app.run(host="0.0.0.0", port=5000)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

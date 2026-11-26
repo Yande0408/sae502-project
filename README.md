@@ -373,6 +373,18 @@ La vérification repose sur une requête filtrée par :
 
 Ainsi, un utilisateur ne peut ni consulter ni modifier les tâches appartenant à un autre utilisateur.
 
+### Gestion administrateur des utilisateurs
+
+L'administrateur peut :
+
+- consulter la liste des utilisateurs ;
+- modifier le rôle d'un utilisateur entre `user` et `admin` ;
+- supprimer un utilisateur ;
+- il ne peut pas supprimer son propre compte administrateur.
+
+La suppression d'un utilisateur a été vérifiée directement dans MariaDB.
+
+
 ## 13. Scénarios de tests prévus
 
 Les tests prévus concernent notamment :
