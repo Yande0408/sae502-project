@@ -1,0 +1,8 @@
+---
+- name: Restaurer la base MariaDB
+  hosts: manager
+  gather_facts: false
+
+  roles:
+    - restore
+

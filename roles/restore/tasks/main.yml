@@ -1,0 +1,35 @@
+---
+# Vérifier qu'un fichier de sauvegarde a bien été fourni
+- name: Vérifier que backup_file est défini
+  ansible.builtin.fail:
+    msg: "Tu dois préciser le fichier à restaurer avec -e backup_file=..."
+  when: backup_file is not defined
+
+# Vérifier que la restauration a été explicitement confirmée
+- name: Vérifier la confirmation de restauration
+  ansible.builtin.fail:
+    msg: "La restauration doit être confirmée avec -e confirm_restore=true"
+  when: confirm_restore | default(false) | bool == false
+
+# Vérifier que le fichier de sauvegarde existe réellement
+- name: Vérifier l'existence de la sauvegarde
+  ansible.builtin.stat:
+    path: "{{ backup_file }}"
+  register: backup_stat
+
+# Arrêter si le fichier n'existe pas
+- name: Refuser la restauration si le fichier n'existe pas
+  ansible.builtin.fail:
+    msg: "Le fichier de sauvegarde {{ backup_file }} n'existe pas."
+  when: not backup_stat.stat.exists
+
+# Restaurer le fichier SQL dans MariaDB
+- name: Restaurer la base MariaDB
+  ansible.builtin.shell: >
+    docker exec -i db-server
+    sh -c 'mariadb
+    -u"$MARIADB_USER"
+    -p"$MARIADB_PASSWORD"
+    "$MARIADB_DATABASE"'
+    < "{{ backup_file }}"
+  changed_when: true

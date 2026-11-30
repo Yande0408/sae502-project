@@ -1,0 +1,170 @@
+rt@rt-VMware-Virtual-Platform:~/sae502-project$ # Créer plusieurs sauvegardes successives pour tester la rétention
+for i in {1..8}; do
+  ansible-playbook playbooks/backup-database.yml
+  sleep 1
+done
+
+PLAY [Sauvegarder la base MariaDB] *************************************************************************************
+
+TASK [backup : Créer le dossier de sauvegarde] *************************************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [localhost]
+
+TASK [backup : Sauvegarder la base MariaDB] ****************************************************************************
+changed: [localhost]
+
+TASK [backup : Rechercher les sauvegardes MariaDB] *********************************************************************
+ok: [localhost]
+
+TASK [backup : Supprimer les sauvegardes les plus anciennes] ***********************************************************
+skipping: [localhost]
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=3    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+PLAY [Sauvegarder la base MariaDB] *************************************************************************************
+
+TASK [backup : Créer le dossier de sauvegarde] *************************************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [localhost]
+
+TASK [backup : Sauvegarder la base MariaDB] ****************************************************************************
+changed: [localhost]
+
+TASK [backup : Rechercher les sauvegardes MariaDB] *********************************************************************
+ok: [localhost]
+
+TASK [backup : Supprimer les sauvegardes les plus anciennes] ***********************************************************
+skipping: [localhost]
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=3    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+PLAY [Sauvegarder la base MariaDB] *************************************************************************************
+
+TASK [backup : Créer le dossier de sauvegarde] *************************************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [localhost]
+
+TASK [backup : Sauvegarder la base MariaDB] ****************************************************************************
+changed: [localhost]
+
+TASK [backup : Rechercher les sauvegardes MariaDB] *********************************************************************
+ok: [localhost]
+
+TASK [backup : Supprimer les sauvegardes les plus anciennes] ***********************************************************
+skipping: [localhost]
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=3    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+PLAY [Sauvegarder la base MariaDB] *************************************************************************************
+
+TASK [backup : Créer le dossier de sauvegarde] *************************************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [localhost]
+
+TASK [backup : Sauvegarder la base MariaDB] ****************************************************************************
+changed: [localhost]
+
+TASK [backup : Rechercher les sauvegardes MariaDB] *********************************************************************
+ok: [localhost]
+
+TASK [backup : Supprimer les sauvegardes les plus anciennes] ***********************************************************
+skipping: [localhost]
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=3    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+PLAY [Sauvegarder la base MariaDB] *************************************************************************************
+
+TASK [backup : Créer le dossier de sauvegarde] *************************************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [localhost]
+
+TASK [backup : Sauvegarder la base MariaDB] ****************************************************************************
+changed: [localhost]
+
+TASK [backup : Rechercher les sauvegardes MariaDB] *********************************************************************
+ok: [localhost]
+
+TASK [backup : Supprimer les sauvegardes les plus anciennes] ***********************************************************
+skipping: [localhost]
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=3    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+PLAY [Sauvegarder la base MariaDB] *************************************************************************************
+
+TASK [backup : Créer le dossier de sauvegarde] *************************************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [localhost]
+
+TASK [backup : Sauvegarder la base MariaDB] ****************************************************************************
+changed: [localhost]
+
+TASK [backup : Rechercher les sauvegardes MariaDB] *********************************************************************
+ok: [localhost]
+
+TASK [backup : Supprimer les sauvegardes les plus anciennes] ***********************************************************
+skipping: [localhost]
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=3    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+PLAY [Sauvegarder la base MariaDB] *************************************************************************************
+
+TASK [backup : Créer le dossier de sauvegarde] *************************************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [localhost]
+
+TASK [backup : Sauvegarder la base MariaDB] ****************************************************************************
+changed: [localhost]
+
+TASK [backup : Rechercher les sauvegardes MariaDB] *********************************************************************
+ok: [localhost]
+
+TASK [backup : Supprimer les sauvegardes les plus anciennes] ***********************************************************
+changed: [localhost] => (item={'path': '/home/rt/sae502-backups/tasksdb_20261129_142646.sql', 'mode': '0664', 'isdir': False, 'ischr': False, 'isblk': False, 'isreg': True, 'isfifo': False, 'islnk': False, 'issock': False, 'uid': 1000, 'gid': 1000, 'size': 3678, 'inode': 659986, 'dev': 2050, 'nlink': 1, 'atime': 1795958851.5208948, 'mtime': 1795958807.4148939, 'ctime': 1795958807.4148939, 'gr_name': 'rt', 'pw_name': 'rt', 'wusr': True, 'rusr': True, 'xusr': False, 'wgrp': True, 'rgrp': True, 'xgrp': False, 'woth': False, 'roth': True, 'xoth': False, 'isuid': False, 'isgid': False})
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+
+PLAY [Sauvegarder la base MariaDB] *************************************************************************************
+
+TASK [backup : Créer le dossier de sauvegarde] *************************************************************************
+[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+ok: [localhost]
+
+TASK [backup : Sauvegarder la base MariaDB] ****************************************************************************
+changed: [localhost]
+
+TASK [backup : Rechercher les sauvegardes MariaDB] *********************************************************************
+ok: [localhost]
+
+TASK [backup : Supprimer les sauvegardes les plus anciennes] ***********************************************************
+changed: [localhost] => (item={'path': '/home/rt/sae502-backups/tasksdb_20261129_144324.sql', 'mode': '0664', 'isdir': False, 'ischr': False, 'isblk': False, 'isreg': True, 'isfifo': False, 'islnk': False, 'issock': False, 'uid': 1000, 'gid': 1000, 'size': 3678, 'inode': 660064, 'dev': 2050, 'nlink': 1, 'atime': 1795959805.230914, 'mtime': 1795959805.370914, 'ctime': 1795959805.370914, 'gr_name': 'rt', 'pw_name': 'rt', 'wusr': True, 'rusr': True, 'xusr': False, 'wgrp': True, 'rgrp': True, 'xgrp': False, 'woth': False, 'roth': True, 'xoth': False, 'isuid': False, 'isgid': False})
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+rt@rt-VMware-Virtual-Platform:~/sae502-project$ # Compter le nombre de sauvegardes conservées
+ls -1 /home/rt/sae502-backups/tasksdb_*.sql | wc -l
+7
+rt@rt-VMware-Virtual-Platform:~/sae502-project$ # Voir les 7 sauvegardes conservées
+ls -lh /home/rt/sae502-backups
+total 28K
+-rw-rw-r-- 1 rt rt 3,6K Nov 29 14:43 tasksdb_20261129_144328.sql
+-rw-rw-r-- 1 rt rt 3,6K Nov 29 14:43 tasksdb_20261129_144332.sql
+-rw-rw-r-- 1 rt rt 3,6K Nov 29 14:43 tasksdb_20261129_144336.sql
+-rw-rw-r-- 1 rt rt 3,6K Nov 29 14:43 tasksdb_20261129_144340.sql
+-rw-rw-r-- 1 rt rt 3,6K Nov 29 14:43 tasksdb_20261129_144343.sql
+-rw-rw-r-- 1 rt rt 3,6K Nov 29 14:43 tasksdb_20261129_144347.sql
+-rw-rw-r-- 1 rt rt 3,6K Nov 29 14:43 tasksdb_20261129_144351.sql

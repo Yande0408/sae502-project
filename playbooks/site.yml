@@ -1,5 +1,12 @@
 ---
+# Préparer l'infrastructure Docker et le réseau
 - import_playbook: prepare-infrastructure.yml
+
+# Déployer le conteneur MariaDB
 - import_playbook: deploy-database.yml
+
+# Déployer l'application Flask
 - import_playbook: deploy-web.yml
+
+# Vérifier automatiquement l'infrastructure déployée
 - import_playbook: test-infrastructure.yml

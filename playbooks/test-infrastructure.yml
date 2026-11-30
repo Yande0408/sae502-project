@@ -36,6 +36,39 @@
     - name: Confirmer le fonctionnement de MariaDB
       ansible.builtin.debug:
         msg: "MariaDB répond correctement et la commande SQL a été exécutée."
-   # Ce playbook fait trois choses :
-   # il vérifie que le conteneur db-server tourne ;
-   # il confirme que MariaDB répond.
+
+    # Vérifier que le conteneur web-app existe et fonctionne
+    - name: Vérifier l'état du conteneur Flask
+      community.docker.docker_container_info:
+        name: web-app
+      register: web_info
+
+    # Vérifier que le conteneur Flask est bien démarré
+    - name: Vérifier que web-app est démarré
+      ansible.builtin.assert:
+        that:
+          - web_info.exists
+          - web_info.container.State.Running
+        fail_msg: "Le conteneur web-app n'est pas démarré."
+        success_msg: "Le conteneur web-app est démarré."
+
+    # Vérifier que la page principale Flask répond
+    - name: Tester la page principale Flask
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/
+        method: GET
+        status_code: 200
+      changed_when: false
+
+    # Vérifier la communication entre Flask et MariaDB
+    - name: Tester la connexion Flask vers MariaDB
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/db-test
+        method: GET
+        return_content: true
+        status_code: 200
+      register: flask_db_test
+      changed_when: false
+      failed_when: "'Connexion MariaDB OK' not in flask_db_test.content"
+
+

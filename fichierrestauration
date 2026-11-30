@@ -1,0 +1,150 @@
+Script démarré sur 2026-11-29 14:58:40+01:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="120" LINES="30"]
+[?2004h]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ [7m# Ouvrir le fichier principal du rôle restore[27m
+[7mnano roles/restore/tasks/main.yml[27m[A]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ # Ouvrir le fichier principal du rôle restore
+nano roles/restore/tasks/main.yml
+[?2004l[?2004h[?1049h[22;0;0t[1;30r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[28;51H(B[0;7m[ Nouveau fichier ](B[m[H(B[0;7m  GNU nano 8.7.1                                 roles/restore/tasks/main.yml                                           [1;119H(B[m[29d(B[0;7m^G(B[m Aide[29;16H(B[0;7m^O(B[m Écrire[31G(B[0;7m^F(B[m Chercher    (B[0;7m^K(B[m Couper[61G(B[0;7m^T(B[m Exécuter    (B[0;7m^C(B[m Emplacement (B[0;7mM-U(B[m Annuler    (B[0;7mM-A(B[m Marquer[30d(B[0;7m^X(B[m Quitter     (B[0;7m^R(B[m Lire fich.  (B[0;7m^\(B[m Remplacer   (B[0;7m^U(B[m Coller[61G(B[0;7m^J(B[m Justifier   (B[0;7m^/(B[m Aller ligne (B[0;7mM-E(B[m Refaire    (B[0;7mM-6(B[m Copier[2d[?12l[?25h[?25l[28d[K[1;79H(B[0;7m*[119G(B[m[2;3H[92mansible.builtin.fail[39m:[3;5H[92mmsg[39m: [95m"Le fichier de sauvegarde [33m{{[95m backup_file [33m}}[95m n'existe pas."[4;3H[92mwhen[39m: (B[mnot backup_stat.stat.exists[6d(B[0m[3m[36m# Restaurer le fichier SQL dans MariaDB[7d(B[0;1m[23m[33m- (B[0m[92mname[39m: (B[mRestaurer la base MariaDB[8;3H[92mansible.builtin.shell[39m:(B[0;1m[38;5;38m >[9;5H[39m(B[mdocker exec -i db-server[10;5Hsh -c 'mariadb[11;5H-u[95m"$MARIADB_USER"[12;5H[39m(B[m-p[95m"$MARIADB_PASSWORD"[13;5H"$MARIADB_DATABASE"[39m(B[m'[14;5H< [95m"[33m{{[95m backup_file [33m}}[95m"[15;3H[92mchanged_when[39m: [95mtrue[39m(B[m[?12l[?25h[?25l[28;30H(B[0;7m[ ligne 35/36 (97%), col. 21/21 (100%), car. 1184/1185 (99%) ](B[m[?12l[?25h[15;21H[?25l[28d(B[0;7mSauver l'espace modifié ?                                                                                               [29;1H O(B[m Oui[K[30d(B[0;7m N(B[m Non          (B[0;7m^C(B[m Annuler[K[28d[?12l[?25h[?25l[29d(B[0;7m^G(B[m Aide[29;25H(B[0;7mM-D(B[m Format DOS[29;49H(B[0;7mM-A(B[m Ajout (à la fin)    (B[0;7mM-B(B[m Copie de sécu.[97G(B[0;7m^T(B[m Parcourir[30d(B[0;7m^C(B[m Annuler[17G        (B[0;7mM-M(B[m Format Mac[30;49H(B[0;7mM-P(B[m Ajout (au début)    (B[0;7m^Q(B[m Abandonner l'espace[29;109H[A(B[0;7mÉcrire dans un fichier: roles/restore/tasks/main.yml(B[m[?12l[?25h[?25l[1K (B[0;7m[ Écriture... ](B[m[K[1;79H(B[0;7m [119G(B[m[28;50H(B[0;7m[ 35 lignes écrites ](B[m[J[30d[?12l[?25h[30;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ nano roles/restore/tasks/main.yml[1P[1P[1P[1P[1@c[1@a[1@t
+[?2004l---
+# Vérifier qu'un fichier de sauvegarde a bien été fourni
+- name: Vérifier que backup_file est défini
+  ansible.builtin.fail:
+    msg: "Tu dois préciser le fichier à restaurer avec -e backup_file=..."
+  when: backup_file is not defined
+
+# Vérifier que la restauration a été explicitement confirmée
+- name: Vérifier la confirmation de restauration
+  ansible.builtin.fail:
+    msg: "La restauration doit être confirmée avec -e confirm_restore=true"
+  when: confirm_restore | default(false) | bool == false
+
+# Vérifier que le fichier de sauvegarde existe réellement
+- name: Vérifier l'existence de la sauvegarde
+  ansible.builtin.stat:
+    path: "{{ backup_file }}"
+  register: backup_stat
+
+# Arrêter si le fichier n'existe pas
+- name: Refuser la restauration si le fichier n'existe pas
+  ansible.builtin.fail:
+    msg: "Le fichier de sauvegarde {{ backup_file }} n'existe pas."
+  when: not backup_stat.stat.exists
+
+# Restaurer le fichier SQL dans MariaDB
+- name: Restaurer la base MariaDB
+  ansible.builtin.shell: >
+    docker exec -i db-server
+    sh -c 'mariadb
+    -u"$MARIADB_USER"
+    -p"$MARIADB_PASSWORD"
+    "$MARIADB_DATABASE"'
+    < "{{ backup_file }}"
+  changed_when: true
+[?2004h]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ [7m# Ouvrir le playbook de restauration[27m
+[7mnano playbooks/restore-database.yml[27m[A]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ # Ouvrir le playbook de restauration
+nano playbooks/restore-database.yml
+[?2004l[?2004h[?1049h[22;0;0t[1;30r(B[m[4l[?7h[39;49m[?1h=[?1h=[?25l[39;49m(B[m[H[2J[28;54H(B[0;7m[ Lecture... ](B[m[28;50H(B[0;7m[ Lecture de 0 ligne ](B[m[H(B[0;7m  GNU nano 8.7.1                                playbooks/restore-database.yml                                          [1;119H(B[m[29d(B[0;7m^G(B[m Aide[29;16H(B[0;7m^O(B[m Écrire[31G(B[0;7m^F(B[m Chercher    (B[0;7m^K(B[m Couper[61G(B[0;7m^T(B[m Exécuter    (B[0;7m^C(B[m Emplacement (B[0;7mM-U(B[m Annuler    (B[0;7mM-A(B[m Marquer[30d(B[0;7m^X(B[m Quitter     (B[0;7m^R(B[m Lire fich.  (B[0;7m^\(B[m Remplacer   (B[0;7m^U(B[m Coller[61G(B[0;7m^J(B[m Justifier   (B[0;7m^/(B[m Aller ligne (B[0;7mM-E(B[m Refaire    (B[0;7mM-6(B[m Copier[2d[?12l[?25h[?25l[28d[K[1;80H(B[0;7m*[119G(B[m[2d(B[0;1m[38;5;38m---[3d[33m- (B[0m[92mname[39m: (B[mRestaurer la base MariaDB[4;3H[92mhosts[39m: (B[mmanager[5;3H[92mgather_facts[39m: [95mfalse[7;3H[92mroles[39m:[8d(B[0;1m[33m    - [39m(B[mrestore[?12l[?25h[?25l[9d[?12l[?25h[?25l[28;31H(B[0;7m[ ligne  8/9 (88%), col.  1/ 1 (100%), car. 101/102 (99%) ](B[m[?12l[?25h[9d[?25l[28d(B[0;7mSauver l'espace modifié ?                                                                                               [29;1H O(B[m Oui[K[30d(B[0;7m N(B[m Non          (B[0;7m^C(B[m Annuler[K[28d[?12l[?25h[?25l[29d(B[0;7m^G(B[m Aide[29;25H(B[0;7mM-D(B[m Format DOS[29;49H(B[0;7mM-A(B[m Ajout (à la fin)    (B[0;7mM-B(B[m Copie de sécu.[97G(B[0;7m^T(B[m Parcourir[30d(B[0;7m^C(B[m Annuler[17G        (B[0;7mM-M(B[m Format Mac[30;49H(B[0;7mM-P(B[m Ajout (au début)    (B[0;7m^Q(B[m Abandonner l'espace[29;109H[A(B[0;7mÉcrire dans un fichier: playbooks/restore-database.yml(B[m[?12l[?25h[?25l[1K (B[0;7m[ Écriture... ](B[m[K[1;80H(B[0;7m [119G(B[m[28;51H(B[0;7m[ 8 lignes écrites ](B[m[J[30d[?12l[?25h[30;1H[?1049l[23;0;0t[?1l>[?2004l[?2004h]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ nano playbooks/restore-database.yml# Ouvrir le playbook de restauration[4Pcat roles/restore/tasks/main.yml# Ouvrir le playbook de restauration[1Pnano playbooks/restore-database.yml[1P[1P[1P[1P[1@c[1@a[1@t
+[?2004l---
+- name: Restaurer la base MariaDB
+  hosts: manager
+  gather_facts: false
+
+  roles:
+    - restore
+
+[?2004h]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ [7m# Restaurer volontairement une sauvegarde précise[27m
+[7mansible-playbook playbooks/restore-database.yml \[27m
+[7m  -e "backup_file=/home/rt/sae502-backups/tasksdb_20261129_142646.sql" \[27m
+[7m  -e "confirm_restore=true"[27m[A[A[A]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ # Restaurer volontairement une sauvegarde précise
+ansible-playbook playbooks/restore-database.yml \
+  -e "backup_file=/home/rt/sae502-backups/tasksdb_20261129_142646.sql" \
+  -e "confirm_restore=true"
+[?2004l
+PLAY [Restaurer la base MariaDB] ***************************************************************************************
+
+TASK [restore : Vérifier que backup_file est défini] *******************************************************************
+[0;36mskipping: [localhost][0m
+
+TASK [restore : Vérifier la confirmation de restauration] **************************************************************
+[0;36mskipping: [localhost][0m
+
+TASK [restore : Vérifier l'existence de la sauvegarde] *****************************************************************
+[1;35m[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.[0m
+[0;32mok: [localhost][0m
+
+TASK [restore : Refuser la restauration si le fichier n'existe pas] ****************************************************
+[0;31m[ERROR]: Task failed: Action failed: Le fichier de sauvegarde /home/rt/sae502-backups/tasksdb_20261129_142646.sql n'existe pas.[0m
+[0;31mOrigin: /home/rt/sae502-project/roles/restore/tasks/main.yml:21:3[0m
+[0;31m[0m
+[0;31m19[0m
+[0;31m20 # Arrêter si le fichier n'existe pas[0m
+[0;31m21 - name: Refuser la restauration si le fichier n'existe pas[0m
+[0;31m     ^ column 3[0m
+[0;31m[0m
+[0;31mfatal: [localhost]: FAILED! => {"changed": false, "msg": "Le fichier de sauvegarde /home/rt/sae502-backups/tasksdb_20261129_142646.sql n'existe pas."}[0m
+
+PLAY RECAP *************************************************************************************************************
+[0;31mlocalhost[0m                  : [0;32mok=1   [0m changed=0    unreachable=0    [0;31mfailed=1   [0m [0;36mskipped=2   [0m rescued=0    ignored=0   
+
+[?2004h]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ [7m# Restaurer volontairement la sauvegarde du 29/11/2026 à 14:43:51[27m
+[7mansible-playbook playbooks/restore-database.yml \[27m
+[7m  -e "backup_file=/home/rt/sae502-backups/tasksdb_20261129_144351.sql" \[27m
+[7m  -e "confirm_restore=true"[27m[A[A[A]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ # Restaurer volontairement la sauvegarde du 29/11/2026 à 14:43:51
+ansible-playbook playbooks/restore-database.yml \
+  -e "backup_file=/home/rt/sae502-backups/tasksdb_20261129_144351.sql" \
+  -e "confirm_restore=true"
+[?2004l
+PLAY [Restaurer la base MariaDB] ***************************************************************************************
+
+TASK [restore : Vérifier que backup_file est défini] *******************************************************************
+[0;36mskipping: [localhost][0m
+
+TASK [restore : Vérifier la confirmation de restauration] **************************************************************
+[0;36mskipping: [localhost][0m
+
+TASK [restore : Vérifier l'existence de la sauvegarde] *****************************************************************
+[1;35m[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.[0m
+[0;32mok: [localhost][0m
+
+TASK [restore : Refuser la restauration si le fichier n'existe pas] ****************************************************
+[0;36mskipping: [localhost][0m
+
+TASK [restore : Restaurer la base MariaDB] *****************************************************************************
+[0;33mchanged: [localhost][0m
+
+PLAY RECAP *************************************************************************************************************
+[0;33mlocalhost[0m                  : [0;32mok=2   [0m [0;33mchanged=1   [0m unreachable=0    failed=0    [0;36mskipped=3   [0m rescued=0    ignored=0   
+
+[?2004h]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ [7m# Créer une sauvegarde contenant la tâche de test[27m
+[7mansible-playbook playbooks/backup-database.yml[27m[A]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ # Créer une sauvegarde contenant la tâche de test
+ansible-playbook playbooks/backup-database.yml 
+[?2004l
+PLAY [Sauvegarder la base MariaDB] *************************************************************************************
+
+TASK [backup : Créer le dossier de sauvegarde] *************************************************************************
+[1;35m[WARNING]: Host 'localhost' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.[0m
+[0;32mok: [localhost][0m
+
+TASK [backup : Sauvegarder la base MariaDB] ****************************************************************************
+[0;33mchanged: [localhost][0m
+
+TASK [backup : Rechercher les sauvegardes MariaDB] *********************************************************************
+[0;32mok: [localhost][0m
+
+TASK [backup : Supprimer les sauvegardes les plus anciennes] ***********************************************************
+[0;33mchanged: [localhost] => (item={'path': '/home/rt/sae502-backups/tasksdb_20261129_144328.sql', 'mode': '0664', 'isdir': False, 'ischr': False, 'isblk': False, 'isreg': True, 'isfifo': False, 'islnk': False, 'issock': False, 'uid': 1000, 'gid': 1000, 'size': 3678, 'inode': 660085, 'dev': 2050, 'nlink': 1, 'atime': 1795959809.0589142, 'mtime': 1795959809.1889486, 'ctime': 1795959809.1889486, 'gr_name': 'rt', 'pw_name': 'rt', 'wusr': True, 'rusr': True, 'xusr': False, 'wgrp': True, 'rgrp': True, 'xgrp': False, 'woth': False, 'roth': True, 'xoth': False, 'isuid': False, 'isgid': False})[0m
+
+PLAY RECAP *************************************************************************************************************
+[0;33mlocalhost[0m                  : [0;32mok=4   [0m [0;33mchanged=2   [0m unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+[?2004h]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ [7m# Voir la sauvegarde la plus récente[27m
+[7mls -lt /home/rt/sae502-backups | head[27m[A]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ # Voir la sauvegarde la plus récente
+ls -lt /home/rt/sae502-backups | head 
+[?2004ltotal 28
+-rw-rw-r-- 1 rt rt 3781 Nov 29 15:21 tasksdb_20261129_152148.sql
+-rw-rw-r-- 1 rt rt 3678 Nov 29 14:43 tasksdb_20261129_144351.sql
+-rw-rw-r-- 1 rt rt 3678 Nov 29 14:43 tasksdb_20261129_144347.sql
+-rw-rw-r-- 1 rt rt 3678 Nov 29 14:43 tasksdb_20261129_144343.sql
+-rw-rw-r-- 1 rt rt 3678 Nov 29 14:43 tasksdb_20261129_144340.sql
+-rw-rw-r-- 1 rt rt 3678 Nov 29 14:43 tasksdb_20261129_144336.sql
+-rw-rw-r-- 1 rt rt 3678 Nov 29 14:43 tasksdb_20261129_144332.sql
+[?2004h]0;rt@rt-VMware-Virtual-Platform: ~/sae502-project[01;32mrt@rt-VMware-Virtual-Platform[00m:[01;34m~/sae502-project[00m$ 
+Script terminé sur 2026-11-29 17:35:09+01:00 [COMMAND_EXIT_CODE="0"]

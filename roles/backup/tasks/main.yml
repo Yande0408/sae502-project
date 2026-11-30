@@ -1,0 +1,44 @@
+
+---
+# Créer le dossier qui contiendra les sauvegardes MariaDB
+- name: Créer le dossier de sauvegarde
+  ansible.builtin.file:
+    path: /home/rt/sae502-backups
+    state: directory
+    mode: "0755"
+
+# Générer une sauvegarde SQL de la base MariaDB
+- name: Sauvegarder la base MariaDB
+  ansible.builtin.shell: >
+    docker exec db-server
+    sh -c 'mariadb-dump
+    -u"$MARIADB_USER"
+    -p"$MARIADB_PASSWORD"
+    "$MARIADB_DATABASE"'
+    > /home/rt/sae502-backups/tasksdb_{{ lookup("pipe", "date +%Y%m%d_%H%M%S") }}.sql
+  changed_when: true
+
+# Rechercher les sauvegardes existantes
+- name: Rechercher les sauvegardes MariaDB
+  ansible.builtin.find:
+    paths: /home/rt/sae502-backups
+    patterns: "tasksdb_*.sql"
+    file_type: file
+  register: backup_files
+
+# Supprimer les anciennes sauvegardes pour ne conserver que les 7 plus récentes
+- name: Supprimer les sauvegardes les plus anciennes
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: >-
+    {{
+      (backup_files.files | sort(attribute='mtime', reverse=true))[7:]
+    }}
+
+# Ce fichier fais 4 choses 
+# 1.crée /srv/sae502/backups ;
+# 2.lance mariadb-dump dans db-server ;
+# 3.crée un fichier .sql daté ;
+# 4.supprime tout ce qui dépasse les 7 sauvegardes les plus récentes
+# 5.Je vais creer un  playbook qui appelle ce rôle..

@@ -1,0 +1,12 @@
+---
+- name: Sauvegarder la base MariaDB
+  hosts: manager
+  gather_facts: false
+
+  roles:
+    - backup
+
+
+
+# Ici, contrairement au déploiement MariaDB, le rôle n’a pas besoin de lire directement le Vault
+# parce qu’il utilise les variables d’environnement déjà présentes dans le conteneur db-server.
