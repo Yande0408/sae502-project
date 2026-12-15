@@ -1,4 +1,3 @@
-
 import os
 import pymysql
 
@@ -70,15 +69,20 @@ def init_db():
     finally:
         connection.close()
 
+
 # Vérifier qu'un utilisateur est connecté
 def login_required():
     return "user_id" in session
+
+
 # Vérifier que l'utilisateur connecté possède le rôle administrateur
 def admin_required():
     return (
         "user_id" in session
         and session.get("role") == "admin"
     )
+
+
 # Page principale
 @app.route("/")
 def index():
@@ -149,6 +153,7 @@ def register():
         </form>
     """
 
+
 # Connecter un utilisateur
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -207,6 +212,8 @@ def login():
             <button type="submit">Se connecter</button>
         </form>
     """
+
+
 # Déconnecter l'utilisateur
 @app.route("/logout")
 def logout():
@@ -215,6 +222,7 @@ def logout():
     session.clear()
 
     return "Utilisateur déconnecté"
+
 
 # Afficher les tâches de l'utilisateur connecté
 @app.route("/tasks")
@@ -280,10 +288,12 @@ def tasks():
 
     return html
 
+
 # Ajouter une nouvelle tâche
 @app.route("/tasks/add", methods=["GET", "POST"])
 def add_task():
 
+    # Refuser l'accès si aucun utilisateur n'est connecté
     if not login_required():
         return redirect(url_for("login"))
 
@@ -303,7 +313,8 @@ def add_task():
                     """
                     INSERT INTO tasks (title, description, status, user_id)
                     VALUES (%s, %s, %s, %s)
-                    """,                    (
+                    """,
+                    (
                         title,
                         description,
                         "a_faire",
@@ -339,6 +350,7 @@ def add_task():
 
         </form>
     """
+
 
 # Modifier une tâche appartenant à l'utilisateur connecté
 @app.route("/tasks/<int:task_id>/edit", methods=["GET", "POST"])
@@ -436,6 +448,8 @@ def edit_task(task_id):
 
         </form>
     """
+
+
 # Supprimer une tâche appartenant à l'utilisateur connecté
 @app.route("/tasks/<int:task_id>/delete", methods=["POST"])
 def delete_task(task_id):
@@ -465,6 +479,8 @@ def delete_task(task_id):
         connection.close()
 
     return redirect(url_for("tasks"))
+
+
 # Afficher la liste des utilisateurs pour l'administrateur
 @app.route("/admin/users")
 def admin_users():
@@ -531,6 +547,7 @@ def admin_users():
 
     return html
 
+
 # Modifier le rôle d'un utilisateur
 @app.route("/admin/users/<int:user_id>/role", methods=["POST"])
 def admin_change_role(user_id):
@@ -569,6 +586,7 @@ def admin_change_role(user_id):
     # Revenir à la liste des utilisateurs
     return redirect(url_for("admin_users"))
 
+
 # Supprimer un utilisateur depuis l'interface administrateur
 @app.route("/admin/users/<int:user_id>/delete", methods=["POST"])
 def admin_delete_user(user_id):
@@ -604,6 +622,64 @@ def admin_delete_user(user_id):
     return redirect(url_for("admin_users"))
 
 
+# Afficher toutes les tâches de tous les utilisateurs (administrateur uniquement)
+@app.route("/admin/tasks")
+def admin_tasks():
+
+    # Refuser l'accès si aucun utilisateur n'est connecté
+    if not login_required():
+        return redirect(url_for("login"))
+
+    # Refuser l'accès si l'utilisateur n'est pas administrateur
+    if not admin_required():
+        return "Accès interdit : administrateur uniquement", 403
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Pas de filtre sur user_id : l'administrateur voit toutes les tâches.
+            # Le JOIN permet d'afficher le nom du propriétaire de chaque tâche.
+            cursor.execute(
+                """
+                SELECT tasks.id, tasks.title, tasks.description,
+                       tasks.status, users.username
+                FROM tasks
+                JOIN users ON tasks.user_id = users.id
+                ORDER BY tasks.id DESC
+                """
+            )
+
+            all_tasks = cursor.fetchall()
+
+    finally:
+        connection.close()
+
+    # Construire une page HTML simple
+    html = "<h1>Toutes les tâches</h1>"
+
+    if not all_tasks:
+        html += "<p>Aucune tâche.</p>"
+
+    else:
+        html += "<ul>"
+
+        for task in all_tasks:
+            html += (
+                f"<li>"
+                f"<strong>{task['title']}</strong> - "
+                f"{task['description']} - "
+                f"État : {task['status']} - "
+                f"Propriétaire : {task['username']}"
+                f"</li>"
+            )
+
+        html += "</ul>"
+
+    return html
+
+
 # Point d'entrée de l'application
 if __name__ == "__main__":
 
@@ -612,127 +688,3 @@ if __name__ == "__main__":
 
     # Démarrer Flask
     app.run(host="0.0.0.0", port=5000)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
